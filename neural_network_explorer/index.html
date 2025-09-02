@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Network Interoperability Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 md:p-8">
+
+    <main class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden md:flex">
+
+        <!-- Left Panel: Explorer Interface -->
+        <div class="md:w-2/3 p-6 md:p-10 flex flex-col justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Neural Network Interoperability Explorer</h1>
+                <p class="text-gray-600 mb-8">
+                    Discover how different AI models can work together seamlessly using standardized formats like ONNX.
+                </p>
+
+                <div class="space-y-6">
+                    <!-- Framework Selection -->
+                    <div class="relative">
+                        <label for="source-framework" class="block text-sm font-medium text-gray-700">Source Framework</label>
+                        <select id="source-framework" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-lg shadow-sm">
+                            <option value="pytorch">PyTorch</option>
+                            <option value="tensorflow">TensorFlow</option>
+                            <option value="keras">Keras</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+                            <svg class="h-5 w-5 text-gray-400 mt-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Conversion Format -->
+                    <div class="relative">
+                        <label for="target-format" class="block text-sm font-medium text-gray-700">Target Format</label>
+                        <select id="target-format" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-lg shadow-sm">
+                            <option value="onnx">ONNX</option>
+                            <option value="tflite" disabled>TFLite (coming soon)</option>
+                            <option value="tensorrt" disabled>TensorRT (coming soon)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+                            <svg class="h-5 w-5 text-gray-400 mt-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <button id="convert-button" class="w-full bg-blue-600 text-white font-medium py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105">
+                        Convert Model
+                    </button>
+                </div>
+
+                <!-- Output Display -->
+                <div id="output-container" class="mt-8 p-6 bg-gray-50 border border-gray-200 rounded-lg shadow-inner hidden">
+                    <div id="loading-spinner" class="text-center text-gray-500 hidden">
+                        <svg class="animate-spin h-8 w-8 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="mt-2 text-gray-700">Converting model...</p>
+                    </div>
+
+                    <div id="success-message" class="hidden">
+                        <h3 class="text-xl font-semibold text-green-600 mb-2">Conversion Successful!</h3>
+                        <p class="text-gray-700">Your model has been successfully converted to ONNX format.</p>
+                        <pre id="model-details" class="mt-4 p-4 bg-gray-100 rounded-lg text-sm overflow-x-auto"></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="mt-8 text-center text-gray-500 text-sm">
+                Project inspired by "Unlocking Seamless AI: Exploring Neural Network Interoperability".
+            </footer>
+        </div>
+
+        <!-- Right Panel: Benefits & Info -->
+        <div class="md:w-1/3 bg-gray-800 text-white p-6 md:p-10 rounded-r-3xl md:flex md:flex-col md:justify-center">
+            <h2 class="text-2xl font-semibold mb-4">Key Benefits</h2>
+            <ul class="space-y-4 text-gray-300">
+                <li class="flex items-start">
+                    <svg class="h-6 w-6 text-blue-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" fill-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <span class="font-bold">Reusability:</span> Use a single model across multiple applications.
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <svg class="h-6 w-6 text-blue-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" fill-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <span class="font-bold">Cross-Platform Deployment:</span> Deploy on a wide range of hardware and operating systems.
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <svg class="h-6 w-6 text-blue-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" fill-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <span class="font-bold">Collaboration:</span> Teams can work on models regardless of their preferred framework.
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const convertButton = document.getElementById('convert-button');
+            const outputContainer = document.getElementById('output-container');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const successMessage = document.getElementById('success-message');
+            const modelDetails = document.getElementById('model-details');
+
+            convertButton.addEventListener('click', () => {
+                const sourceFramework = document.getElementById('source-framework').value;
+                const targetFormat = document.getElementById('target-format').value;
+
+                // Reset and show loading state
+                successMessage.classList.add('hidden');
+                outputContainer.classList.remove('hidden');
+                loadingSpinner.classList.remove('hidden');
+
+                // Simulate a network request or conversion process
+                setTimeout(() => {
+                    loadingSpinner.classList.add('hidden');
+                    successMessage.classList.remove('hidden');
+
+                    const details = {
+                        "model_name": `model_from_${sourceFramework}`,
+                        "format": targetFormat.toUpperCase(),
+                        "version": "1.0",
+                        "size_mb": (Math.random() * 10 + 2).toFixed(2),
+                        "compatible_runtimes": [
+                            "ONNX Runtime",
+                            "TensorFlow Lite (via TFLite backend)",
+                            "PyTorch (via ONNX interoperability)"
+                        ]
+                    };
+
+                    modelDetails.textContent = JSON.stringify(details, null, 2);
+                }, 2000); // Simulate a 2-second conversion time
+            });
+        });
+    </script>
+</body>
+</html>
